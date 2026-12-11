@@ -1,0 +1,8 @@
+{"steps":[
+ {"name":"Старт выставки","wait":{"state":"ВЫСТАВКА"},"timeout_s":60},
+ {"name":"Гирокомпасирование","wait":{"state":"НАВИГАЦИЯ"},"timeout_s":540,
+  "fail_if":{"state":"ОЖИДАНИЕ"},"hang":{"field":"minutes","s":90}},
+ {"name":"Параметры","wait":{"state":"НАВИГАЦИЯ"},"timeout_s":30,"check":{
+  "lat":{"value":"57°59'55\"00","tol":1},"lon":{"value":"056°16'04\"00","tol":1},
+  "heading":{"value":"012°17'43\"","tol":60},"alt":{"range":[118,128]},
+  "mode":{"value":"БИН+СНС"}}}]}

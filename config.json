@@ -1,0 +1,11 @@
+{"size":[660,190],"min_conf":0.75,"fields":{
+ "time":{"roi":[306,5,392,38],"type":"digits","font":"small","format":"##:##"},
+ "bvk":{"roi":[398,5,455,38],"type":"word"},
+ "state":{"roi":[450,5,655,38],"type":"word"},
+ "minutes":{"roi":[585,5,624,38],"type":"digits","font":"small","format":"##"},
+ "lat":{"roi":[42,50,310,93],"type":"digits","font":"big","format":"##°##'##\"##"},
+ "lon":{"roi":[42,93,310,140],"type":"digits","font":"big","format":"###°##'##\"##"},
+ "heading":{"roi":[442,50,655,93],"type":"digits","font":"big","format":"###°##'##\""},
+ "alt":{"roi":[442,93,655,140],"type":"digits","font":"big","format":"####.#"},
+ "warning":{"roi":[485,152,535,185],"type":"word"},
+ "mode":{"roi":[540,152,655,185],"type":"word"}}}

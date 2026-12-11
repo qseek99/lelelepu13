@@ -1,0 +1,12 @@
+Установи Python с python.org. При установке поставь галочку Add python.exe to PATH.
+Распакуй архив («Извлечь все»), открой папку с main.py, напиши cmd в адресной строке и нажми Enter.
+Выполни по очереди:
+python -m pip install -r requirements.txt
+python -m pytest
+python make_demo.py
+python main.py run demo_ok demo_fail
+python main.py serve
+Открой http://127.0.0.1:8000/docs. Окно cmd не закрывай.
+
+Должно быть: 6 passed, затем PASS для demo_ok и MISMATCH для demo_fail.
+На Mac или Linux вместо python пиши python3.

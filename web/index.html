@@ -1,0 +1,104 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Спектр — оптический контроль пульта ПУ-13</title><link rel="icon" href="logo.svg">
+<style>
+:root{--navy:#0a2a5e;--blue:#1479d4;--cyan:#19b4f0;--bg:#eef4fb;--ink:#0d1b2e;--mut:#5b6f8a;--ok:#0f9d62;--bad:#d93b3b;--warn:#d99a0b;--line:#d5e1f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:10px 24px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:44px;background:#fff;border-radius:10px;padding:3px}
+.brand b{font-size:26px;font-weight:900;letter-spacing:.2em}.brand small{display:block;color:#9fc4ee;letter-spacing:.06em;font-size:11px;text-transform:uppercase}
+nav{margin-left:auto;display:flex;gap:4px;background:#07204a;padding:4px;border-radius:10px}
+nav button{border:0;background:none;color:#9fc4ee;padding:8px 18px;border-radius:7px;font:inherit;font-weight:700;cursor:pointer}nav button.on{background:var(--cyan);color:#04223f}
+main{padding:20px 24px;max-width:1500px;margin:auto}.grid{display:grid;grid-template-columns:290px 1fr 380px;gap:16px;align-items:start}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 8px #0a2a5e0d;margin-bottom:16px}
+h3{margin:0 0 12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+input,select,button.b{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;width:100%;margin-bottom:8px;background:#fff}
+button.b{background:var(--blue);color:#fff;border:0;font-weight:700;cursor:pointer}button.b:hover{background:var(--navy)}button.g{background:#e6eefa;color:var(--navy)}button.r{background:var(--bad)}
+.row{display:flex;gap:8px}.row>*{flex:1}.hint{color:var(--mut);font-size:12px}
+.screen{position:relative;background:#04101c;border-radius:10px;aspect-ratio:660/190;overflow:hidden;border:2px solid var(--navy)}
+.screen img{width:100%;display:block}.screen svg{position:absolute;inset:0;width:100%;height:100%}
+.screen .none{position:absolute;inset:0;display:none;place-items:center;color:#7fc8f5;font-weight:700;letter-spacing:.1em}
+rect.z{fill:#19b4f018;stroke:#19b4f0;stroke-width:1}rect.z.bad{stroke:#ff7b7b;fill:#ff7b7b22}rect.z.sel{stroke:#ffd25a;stroke-width:2}
+.ed rect.z{cursor:move}text{font:9px monospace;fill:#bfe6ff}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+td.v{font-family:Consolas,monospace;font-weight:700}.bar{height:6px;background:#e3ecf8;border-radius:4px;min-width:50px}.bar i{display:block;height:100%;border-radius:4px;background:var(--cyan)}
+.tag{padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}.ok{background:#dcf5ea;color:var(--ok)}.bad{background:#fde3e3;color:var(--bad)}.warn{background:#fff1cf;color:#9a6c00}.idle{background:#e6eefa;color:var(--navy)}
+.verdict{padding:14px;border-radius:10px;font-weight:800;font-size:18px;text-align:center;margin-bottom:12px}
+.step{display:flex;gap:10px;padding:6px 0;align-items:center}.dot{width:12px;height:12px;border-radius:3px;background:var(--line)}.step.done .dot{background:var(--ok)}.step.cur .dot{background:var(--cyan);animation:p 1s infinite}.step.bad .dot{background:var(--bad)}@keyframes p{50%{opacity:.3}}
+.ev{max-height:340px;overflow:auto}.ev tr{cursor:pointer}.ev tr:hover{background:#eef6ff}
+.modal{position:fixed;inset:0;background:#04162ecc;display:none;place-items:center;z-index:9}.modal.on{display:grid}.modal .card{max-width:760px;width:92%}.modal img{width:100%;border-radius:8px;background:#04101c;min-height:80px}
+.hide{display:none}.kpi{display:flex;gap:12px;flex-wrap:wrap}.kpi div{flex:1;min-width:130px;background:#f2f7fe;border-radius:10px;padding:12px}.kpi b{font-size:26px;color:var(--navy);display:block}
+</style></head><body>
+<header><div class="brand"><img src="logo.svg" alt=""><div><b>СПЕКТР</b><small>Оптический контроль пульта ПУ-13</small></div></div>
+<nav><button id="t-eng" class="on">Инженер-испытатель</button><button id="t-mgr">Руководитель испытаний</button></nav></header>
+<main>
+<section id="eng"><div class="grid">
+<div><div class="card"><h3>Источник и цикл</h3>
+<input id="src" list="srcs" placeholder="Эмулятор emu:ok, видео, папка PNG, 0 (камера), rtsp://…" value="emu:ok"><datalist id="srcs"><option value="emu:ok"><option value="emu:fail"><option value="emu:hang"><option value="demo_ok"><option value="demo_fail"><option value="0"></datalist>
+<input type="file" id="file" accept="video/*,.png"><div class="hint" style="margin:-4px 0 8px">или загрузите запись с компьютера</div>
+<select id="from"></select>
+<button class="b" id="start">▶ Начать цикл</button><div class="row"><button class="b g" id="stop">Стоп</button><button class="b g" id="retry">Повтор шага</button></div></div>
+<div class="card"><h3>Пакетная обработка</h3><input type="file" id="bfiles" multiple accept="video/*"><button class="b g" id="bgo">Обработать (до 20)</button><div class="hint" id="bmsg">Сбой одной записи не останавливает остальные.</div></div></div>
+<div><div class="card"><h3>Индикатор ПУ-13 <label class="hint" style="float:right;text-transform:none;letter-spacing:0"><input type="checkbox" id="edit" style="width:auto;margin:0"> редактор зон</label></h3>
+<div class="screen" id="scr"><img id="img" alt=""><div class="none" id="none">ИНДИКАТОР НЕ ОБНАРУЖЕН</div><svg id="svg" viewBox="0 0 660 190"></svg></div>
+<div id="ed" class="hide" style="margin-top:12px"><div class="row"><select id="fn"></select><select id="ft"><option>word</option><option>digits</option></select><input id="ffmt" placeholder="формат, напр. ##:##"></div>
+<div class="row"><button class="b" id="save">Сохранить</button><button class="b g" id="copy">Копировать зону</button><button class="b g" id="exp">Экспорт JSON</button><button class="b g" onclick="imp.click()">Импорт JSON</button></div><input type="file" id="imp" class="hide" accept=".json"><div class="hint">Перетащите рамку или её правый нижний угол. После сохранения распознавание использует новые зоны.</div></div></div>
+<div class="card"><h3>Показания и уверенность</h3><table id="fields"><tr><th>Поле</th><th>Значение</th><th>Уверенность</th><th></th></tr></table></div></div>
+<div><div class="card"><div class="verdict idle" id="verd">Цикл не запущен</div><h3>Шаги цикла</h3><div id="steps"></div></div>
+<div class="card"><h3>Лента событий <span class="hint">(нажмите — кадр-доказательство)</span></h3><div class="ev"><table id="events"></table></div></div></div>
+</div></section>
+<section id="mgr" class="hide"><div class="card"><h3>Лента циклов</h3><table id="list"></table></div>
+<div class="card"><h3>Протокол цикла <span id="pcode"></span></h3><div class="row" style="max-width:360px"><button class="b g" id="csv">Скачать CSV</button><button class="b g" id="zip">Скачать архив</button></div><div style="overflow:auto"><table id="proto"></table></div></div>
+<div class="card"><h3>Аналитика</h3><div class="kpi" id="kpi"></div><table id="an" style="margin-top:12px"></table></div></section></main>
+<div class="modal" id="modal"><div class="card"><h3 id="mt">Кадр-доказательство</h3><img id="mimg" alt="кадр недоступен"><p id="mtxt"></p><button class="b" onclick="modal.classList.remove('on')">Закрыть</button></div></div>
+<script>
+const $=s=>document.querySelector(s),api=async(u,o)=>{const r=await fetch(u,o),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.message||r.status);return j};
+const V={PASS:['соответствует','ok'],MISMATCH:['расхождение','bad'],UNREADABLE:['не удалось прочитать','warn'],TIMEOUT:['таймаут','bad'],PENDING:['ожидание','warn']};
+const tag=s=>{const v=V[s];return v?`<span class="tag ${v[1]}">${v[0]}</span>`:''};
+let cfg,prog,code=null,sel=null,drag=null,timer;
+const show=m=>{$('#eng').classList.toggle('hide',m!='eng');$('#mgr').classList.toggle('hide',m!='mgr');$('#t-eng').classList.toggle('on',m=='eng');$('#t-mgr').classList.toggle('on',m=='mgr');if(m=='mgr')loadMgr()};
+$('#t-eng').onclick=()=>show('eng');$('#t-mgr').onclick=()=>show('mgr');
+async function init(){cfg=await api('/config');prog=await api('/program');
+ $('#from').innerHTML=prog.steps.map((s,i)=>`<option value="${i}">Начать с шага ${i+1}: ${s.name}</option>`).join('');
+ $('#fn').innerHTML=Object.keys(cfg.fields).map(n=>`<option>${n}</option>`).join('');sel=$('#fn').value;fillEd();
+ $('#steps').innerHTML=prog.steps.map((s,i)=>`<div class="step" id="s${i}"><span class="dot"></span>${i+1}. ${s.name}</div>`).join('');loadImg();draw();}
+function loadImg(){const i=$('#img');i.onload=()=>{$('#none').style.display='none';i.style.opacity=1};i.onerror=()=>{$('#none').style.display='grid';i.style.opacity=0};i.src='/screen?code='+(code||'')+'&t='+Date.now()}
+function draw(st){const f=(st&&st.fields)||{};$('#svg').innerHTML=Object.entries(cfg.fields).map(([n,d])=>{const[x1,y1,x2,y2]=d.roi,bad=f[n]&&f[n].review;
+ return `<rect class="z ${bad?'bad':''} ${n==sel&&$('#edit').checked?'sel':''}" data-n="${n}" x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}"/><text x="${x1+2}" y="${y1+9}">${n}</text>`+(n==sel&&$('#edit').checked?`<rect data-n="${n}" data-s="1" x="${x2-6}" y="${y2-6}" width="6" height="6" fill="#ffd25a" style="cursor:nwse-resize"/>`:'')}).join('')}
+function fillEd(){const d=cfg.fields[sel];$('#fn').value=sel;$('#ft').value=d.type;$('#ffmt').value=d.format||''}
+$('#edit').onchange=e=>{$('#ed').classList.toggle('hide',!e.target.checked);$('#scr').classList.toggle('ed',e.target.checked);draw()};
+$('#fn').onchange=e=>{sel=e.target.value;fillEd();draw()};
+$('#ft').onchange=e=>cfg.fields[sel].type=e.target.value;$('#ffmt').oninput=e=>cfg.fields[sel].format=e.target.value;
+$('#svg').onpointerdown=e=>{const n=e.target.dataset.n;if(!n||!$('#edit').checked)return;sel=n;fillEd();drag={n,s:e.target.dataset.s,p:pt(e),r:[...cfg.fields[n].roi]};e.target.setPointerCapture(e.pointerId);draw()};
+$('#svg').onpointermove=e=>{if(!drag)return;const p=pt(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y,[a,b,c,d]=drag.r;
+ cfg.fields[drag.n].roi=(drag.s?[a,b,Math.max(a+8,Math.min(660,c+dx)),Math.max(b+8,Math.min(190,d+dy))]:[a+dx,b+dy,c+dx,d+dy]).map(Math.round);
+ if(!drag.s){const r=cfg.fields[drag.n].roi,w=c-a,h=d-b;r[0]=Math.max(0,Math.min(660-w,r[0]));r[1]=Math.max(0,Math.min(190-h,r[1]));r[2]=r[0]+w;r[3]=r[1]+h}draw()};
+$('#svg').onpointerup=()=>drag=null;
+function pt(e){const s=$('#svg'),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(s.getScreenCTM().inverse())}
+$('#save').onclick=async()=>{try{await api('/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)});alert('Конфигурация сохранена')}catch(e){alert('Ошибка: '+e.message)}};
+$('#copy').onclick=()=>{const n=prompt('Имя новой зоны');if(!n)return;cfg.fields[n]=JSON.parse(JSON.stringify(cfg.fields[sel]));$('#fn').innerHTML+=`<option>${n}</option>`;sel=n;fillEd();draw()};
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,1)],{type:'application/json'}));a.download='config_pu13.json';a.click()};
+$('#imp').onchange=async e=>{cfg=JSON.parse(await e.target.files[0].text());$('#fn').innerHTML=Object.keys(cfg.fields).map(n=>`<option>${n}</option>`).join('');sel=$('#fn').value;fillEd();draw()};
+async function up(f){return (await api('/upload?name='+encodeURIComponent(f.name),{method:'PUT',body:f})).path}
+$('#file').onchange=async e=>{$('#src').value=await up(e.target.files[0])};
+async function launch(url){try{const r=await api(url,{method:'POST'});code=r.code;clearInterval(timer);timer=setInterval(tick,900);tick()}catch(e){alert('Ошибка: '+e.message)}}
+$('#start').onclick=()=>launch('/cycles?source='+encodeURIComponent($('#src').value)+'&from_step='+$('#from').value);
+$('#stop').onclick=()=>code&&api(`/cycles/${code}/stop`,{method:'POST'});
+$('#retry').onclick=()=>code&&launch(`/cycles/${code}/retry?source=${encodeURIComponent($('#src').value)}&step=${$('#from').value}`);
+$('#bgo').onclick=async()=>{const fs=[...$('#bfiles').files];if(!fs.length)return;$('#bmsg').textContent='Загрузка…';try{const paths=[];for(const f of fs)paths.push(await up(f));const r=await api('/batch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(paths)});$('#bmsg').textContent=`Запущено записей: ${r.codes.length}. Результаты — во вкладке «Руководитель».`}catch(e){$('#bmsg').textContent='Ошибка: '+e.message}};
+async function tick(){if(!code)return;let st;try{st=await api('/cycles/'+code)}catch(e){return}
+ const f=st.fields;$('#fields').innerHTML='<tr><th>Поле</th><th>Значение</th><th>Уверенность</th><th></th></tr>'+(f?Object.entries(f).map(([n,x])=>`<tr><td>${n}</td><td class="v">${x.value??'—'}</td><td><div class="bar"><i style="width:${x.conf*100}%"></i></div></td><td>${x.review?'<span class="tag warn">проверить</span>':'<span class="tag ok">ок</span>'}</td></tr>`).join(''):'');
+ const v=$('#verd'),d=V[st.verdict];v.className='verdict '+(d?d[1]:'idle');v.textContent=d?'Цикл завершён: '+d[0]:'Цикл идёт…';
+ prog.steps.forEach((s,i)=>{const e=$('#s'+i);e.className='step '+(st.verdict?(i<st.step||st.verdict=='PASS'?'done':i==st.step?'bad':''):i<st.step?'done':i==st.step?'cur':'')});
+ $('#events').innerHTML=[...st.events].reverse().map((e,i)=>`<tr onclick='ev(${JSON.stringify(e)})'><td>${e.t}с</td><td>${e.kind}${e.field?' · '+e.field:''}</td><td>${e.actual??''}</td><td>${tag(e.status)}</td></tr>`).join('');
+ draw(st);loadImg();if(st.verdict){clearInterval(timer)}}
+function ev(e){$('#mt').textContent=`${e.kind} · ${e.step}`;$('#mtxt').innerHTML=`Время: ${e.t} с · поле: ${e.field||'—'}<br>Задано: ${e.expected||'—'} · факт: ${e.actual||'—'} ${tag(e.status)}`;
+ $('#mimg').style.display=e.frame?'block':'none';$('#mimg').src=e.frame?`/cycles/${e.code}/evidence/${encodeURIComponent(e.frame)}`:'';$('#modal').classList.add('on')}
+async function loadMgr(){const l=await api('/cycles');$('#list').innerHTML='<tr><th>Код</th><th>Время</th><th>Источник</th><th>Результат</th><th>Аномалии</th></tr>'+l.map(c=>`<tr style="cursor:pointer" onclick="proto('${c.code}')"><td>${c.code}</td><td>${c.ts}</td><td>${c.source||''}</td><td>${tag(c.verdict)||'<span class="tag idle">идёт</span>'}</td><td>${c.anomalies||0}</td></tr>`).join('');
+ const a=await api('/analytics'),tot=Object.values(a.cycles).reduce((x,y)=>x+y,0),ok=a.cycles.PASS||0;
+ $('#kpi').innerHTML=`<div><b>${tot}</b>циклов</div><div><b>${tot?Math.round(ok/tot*100):0}%</b>закрыто без участия человека</div><div><b>${Object.values(a.anomalies).reduce((x,y)=>x+y,0)}</b>аномалий</div>`;
+ $('#an').innerHTML='<tr><th>Поле</th><th>Проверок</th><th>Совпало</th><th>Расхождений</th><th>Не прочитано</th></tr>'+Object.entries(a.fields).map(([n,x])=>`<tr><td>${n}</td><td>${x.total}</td><td>${x.pass}</td><td>${x.mismatch}</td><td>${x.unreadable}</td></tr>`).join('')}
+async function proto(c){$('#pcode').textContent='· '+c;$('#csv').onclick=()=>location=`/cycles/${c}/csv`;$('#zip').onclick=()=>location=`/cycles/${c}/archive`;
+ const r=await api('/protocol/'+c);$('#proto').innerHTML='<tr><th>Время, с</th><th>Шаг</th><th>Поле</th><th>Задано</th><th>Факт</th><th>Вердикт</th><th>Кадр</th></tr>'+r.map(e=>`<tr><td>${e.t}</td><td>${e.step}</td><td>${e.field||e.kind}</td><td>${e.expected||''}</td><td>${e.actual??''}</td><td>${tag(e.status)}</td><td>${e.frame?`<a href="#" onclick='ev(${JSON.stringify(e)});return false'>открыть</a>`:''}</td></tr>`).join('')}
+init();
+</script></body></html>

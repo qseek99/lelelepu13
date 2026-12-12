@@ -3,6 +3,7 @@ import json, logging, sys, threading, uuid
 import cv2
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
+from emulator import Emulator
 from engine import Engine, validate_config, validate_program
 from sources import frames
 from store import Store
@@ -26,10 +27,14 @@ class Run:
         e, t = self.engine, 0
         try:
             e.log(t, "источник", actual=source)
-            for t, frame in frames(source):
+            emu = Emulator(source[4:]) if source.startswith("emu:") else None
+            for t, frame in (emu.frames() if emu else frames(source)):
                 if self.stop.is_set() or e.verdict:
                     break
                 self.frame = frame
+                if emu and not emu.started and e.i == 0 and t >= 1:
+                    emu.send("ГИРОКОМПАСИРОВАНИЕ", t)  # цикл сам запускает выставку
+                    e.log(t, "команда", actual="запуск гирокомпасирования", image=frame)
                 e.feed(t, self.reader.read(frame), frame)
             e.finish(t, "PENDING", "остановлен оператором" if self.stop.is_set() else "источник закончился")
         except Exception as ex:
@@ -70,6 +75,10 @@ def retry(code: str, source: str, step: int):
 
 @app.get("/cycles/{code}")
 def status(code: str):
+    if code not in runs:
+        rows = store.rows(code)
+        done = [x["status"] for x in rows if x["kind"] == "итог"]
+        return {"step": 0, "verdict": done[0] if done else None, "fields": None, "events": rows}
     r = runs[code]
     return {"step": r.engine.i, "verdict": r.engine.verdict, "fields": r.engine.last,
             "events": store.rows(code)}
@@ -90,6 +99,57 @@ def export(code: str, kind: str):
 @app.get("/analytics")
 def analytics():
     return store.analytics()
+
+import os
+from fastapi import Body
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from vision import rectify
+
+@app.get("/")
+def root():
+    return RedirectResponse("/ui/")
+
+@app.get("/cycles")
+def cycles():
+    q = ("select code,min(ts),max(case when kind='итог' then status end),sum(kind='аномалия'),"
+         "max(case when kind='источник' then actual end) from events group by code order by min(id) desc limit 100")
+    return [dict(zip(("code", "ts", "verdict", "anomalies", "source"), r)) for r in store.sql(q)]
+
+@app.get("/protocol/{code}")
+def protocol_rows(code: str):
+    return store.rows(code)
+
+@app.get("/screen")
+def screen(code: str = ""):
+    run = runs.get(code)
+    img = run.frame if run is not None and run.frame is not None else cv2.imread("ref/navigation.png")
+    flat = rectify(img, load("config.json")["size"])
+    if flat is None:
+        raise KeyError("индикатор не обнаружен")
+    return Response(cv2.imencode(".jpg", flat)[1].tobytes(), media_type="image/jpeg")
+
+@app.put("/upload")
+async def upload(name: str, request: Request):
+    os.makedirs("uploads", exist_ok=True)
+    path = os.path.join("uploads", os.path.basename(name))
+    with open(path, "wb") as f:
+        f.write(await request.body())
+    return {"path": path}
+
+@app.post("/batch")
+def batch(sources: list[str] = Body(...)):
+    """До 20 записей, сбой одной не останавливает остальные."""
+    if not 0 < len(sources) <= 20:
+        raise ValueError("нужно от 1 до 20 записей")
+    batch_runs = [Run() for _ in sources]
+    for r in batch_runs:
+        runs[r.code] = r
+    def go():
+        for r, src in zip(batch_runs, sources):
+            r.execute(src)
+    threading.Thread(target=go, daemon=True).start()
+    return {"codes": [r.code for r in batch_runs]}
 
 @app.get("/{name}")
 def get_json(name: str):
@@ -115,6 +175,8 @@ def evidence(code: str, name: str):
     if not name or name not in {r["frame"] for r in store.rows(code)}:
         raise KeyError("нет такого кадра")
     return FileResponse(os.path.join(store.root, code, name))
+app.mount("/ui", StaticFiles(directory="web", html=True), name="ui")
+
 if __name__ == "__main__":
     cmd, args = (sys.argv[1] if len(sys.argv) > 1 else "serve"), sys.argv[2:]
     if cmd == "learn":
